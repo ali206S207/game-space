@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('gameSpace', {
   pickCover: () => ipcRenderer.invoke('cover:pick'),
   coverFromFile: (filePath) => ipcRenderer.invoke('cover:fromFile', filePath),
   searchOnlineCovers: (query) => ipcRenderer.invoke('cover:searchOnline', query),
+  openGoogleImages: (query) => ipcRenderer.invoke('cover:google', query),
   fetchSteamCover: (appId) => ipcRenderer.invoke('cover:fetchSteam', appId),
   fetchCoverUrl: (url) => ipcRenderer.invoke('cover:fetchUrl', url),
   pathForFile: (file) => {

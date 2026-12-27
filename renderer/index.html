@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data: https://*.steamstatic.com; style-src 'self'; script-src 'self'; font-src 'self' file:" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data: https://*.steamstatic.com https://upload.wikimedia.org; style-src 'self'; script-src 'self'; font-src 'self' file:" />
     <title>Game Space</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -97,6 +97,7 @@
             <div class="cover-search-row">
               <input id="cover-query" type="text" placeholder="Game name (e.g. Hades)" autocomplete="off" spellcheck="false" />
               <button id="cover-search-go" class="btn btn-primary" type="button">Search</button>
+              <button id="cover-google" class="btn" type="button">Google Images</button>
             </div>
             <p id="cover-search-status" class="hint"></p>
             <div id="cover-results" class="cover-results"></div>

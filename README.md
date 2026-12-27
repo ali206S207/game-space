@@ -1,12 +1,12 @@
 # Game Space
 
-A small Windows desktop launcher for your PC games: add the games you already have as `.exe` files, see them as a cover grid, and launch any of them with one click. No store account, no background service (internet is only used to look up covers by game name on Steam) — your library lives in one JSON file on your PC.
+A small Windows desktop launcher for your PC games: add the games you already have as `.exe` files, see them as a cover grid, and launch any of them with one click. No store account, no background service (internet is only used to look up covers by game name) — your library lives in one JSON file on your PC.
 
 ![Game Space](docs/screenshot.png)
 
 ## What's new
 
-v0.4.0: new games now get a cover automatically when their name matches a Steam title; otherwise the .exe icon is used.
+v0.5.0 adds Wikipedia as a backup cover source and a Google Images button. New games now get a cover automatically when their name matches a Steam title; otherwise the .exe icon is used.
 
 v0.3.0 lets you set a background for any game: pick your own picture, or hit **Find online** to search the web by game name and pick a cover from the results (Steam's public catalog; needs an internet connection). Each card also has a small background button on hover for a quick change.
 

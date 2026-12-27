@@ -116,7 +116,7 @@ async function searchSteamGames(query) {
   }));
 }
 
-const STEAM_IMAGE_HOSTS = ['cdn.cloudflare.steamstatic.com', 'shared.akamai.steamstatic.com', 'shared.cloudflare.steamstatic.com'];
+const STEAM_IMAGE_HOSTS = ['upload.wikimedia.org', 'cdn.cloudflare.steamstatic.com', 'shared.akamai.steamstatic.com', 'shared.cloudflare.steamstatic.com'];
 
 /** Download a cover from Steam's CDN for one app id (tries a couple of image shapes). */
 async function fetchSteamCover(appId) {
@@ -164,11 +164,43 @@ async function fetchImageFromAllowedHost(imageUrl) {
   }
 }
 
+/** Second source, for when Steam is blocked or does not have the game. */
+async function searchWikipediaGames(query) {
+  const term = String(query || '').trim();
+  if (!term) return [];
+  const params = new URLSearchParams({
+    action: 'query', format: 'json', generator: 'search',
+    gsrsearch: term + ' video game', gsrlimit: '8',
+    prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '600', pilicense: 'any'
+  });
+  const res = await net.fetch('https://en.wikipedia.org/w/api.php?' + params, { headers: { 'User-Agent': 'GameSpace/1.0' } });
+  if (!res.ok) throw new Error('Wikipedia search answered ' + res.status);
+  const data = await res.json();
+  return Object.values((data.query && data.query.pages) || {})
+    .filter((page) => page.thumbnail && page.thumbnail.source)
+    .sort((a, b) => a.index - b.index)
+    .map((page) => ({ appId: '', name: page.title.replace(/ \((\d{4} )?video game\)$/, ''), thumbUrl: page.thumbnail.source }));
+}
+
+async function searchCovers(query) {
+  let steamError = null;
+  try {
+    const results = await searchSteamGames(query);
+    if (results.length) return results;
+  } catch (err) {
+    steamError = err;
+  }
+  const results = await searchWikipediaGames(query);
+  if (!results.length && steamError) throw steamError;
+  return results;
+}
+
 /** Cover for a newly added game: online match by name, else null. Never blocks for long. */
 async function autoCover(name) {
   const lookup = (async () => {
-    const match = bestMatch(name, await searchSteamGames(name));
-    return match ? fetchSteamCover(match.appId) : null;
+    const match = bestMatch(name, await searchCovers(name));
+    if (!match) return null;
+    return (await fetchSteamCover(match.appId)) || fetchImageFromAllowedHost(match.thumbUrl);
   })().catch(() => null);
   let timer;
   const timeout = new Promise((resolve) => { timer = setTimeout(resolve, 8000, null); });
@@ -337,12 +369,15 @@ function registerIpc() {
 
   ipcMain.handle('cover:searchOnline', async (_event, query) => {
     try {
-      const results = await searchSteamGames(query);
+      const results = await searchCovers(query);
       return { ok: true, results };
     } catch (err) {
       return { ok: false, error: err && err.message ? err.message : String(err) };
     }
   });
+
+  ipcMain.handle('cover:google', (_event, query) =>
+    shell.openExternal('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(String(query || '') + ' game cover')));
 
   ipcMain.handle('cover:fetchSteam', async (_event, appId) => {
     try {

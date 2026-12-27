@@ -559,6 +559,13 @@
     }
   }
 
+  function openGoogleImages() {
+    const query = els.coverQuery.value.trim() || (state.editing && state.editing.name) || '';
+    if (!query) return;
+    api.openGoogleImages(query);
+    els.coverSearchStatus.textContent = 'Save the picture you like, then drag the file onto this window.';
+  }
+
   async function changeCover() {
     const res = await api.pickCover();
     if (!res.ok) return toast(res.error || 'Could not use that image.', true);
@@ -626,6 +633,7 @@
     render();
 
     els.addBtn.addEventListener('click', addFromDialog);
+    document.getElementById('cover-google').addEventListener('click', openGoogleImages);
     els.emptyAdd.addEventListener('click', addFromDialog);
 
     els.search.addEventListener('input', () => {

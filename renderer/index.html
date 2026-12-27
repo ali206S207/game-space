@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'" />
+    <title>Game Space</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">&#9654;</span>
+          <span class="brand-name">Game Space</span>
+        </div>
+        <div class="search-wrap">
+          <input id="search" type="search" placeholder="Search your games" autocomplete="off" spellcheck="false" aria-label="Search your games" />
+        </div>
+        <button id="add-btn" class="btn btn-primary" type="button">
+          <span aria-hidden="true">+</span> Add game
+        </button>
+      </header>
+
+      <div class="layout">
+        <nav class="sidebar" aria-label="Library views">
+          <button class="nav-item is-active" data-view="all" type="button">
+            <span class="nav-label">All games</span>
+            <span class="nav-count" id="count-all">0</span>
+          </button>
+          <button class="nav-item" data-view="favorites" type="button">
+            <span class="nav-label">Favourites</span>
+            <span class="nav-count" id="count-favorites">0</span>
+          </button>
+          <button class="nav-item" data-view="recent" type="button">
+            <span class="nav-label">Recently played</span>
+            <span class="nav-count" id="count-recent">0</span>
+          </button>
+          <div class="sidebar-foot">
+            <p class="hint">Drop a game file (.exe, .bat, .lnk) anywhere on this window to add it.</p>
+          </div>
+        </nav>
+
+        <main class="main">
+          <div id="empty" class="empty hidden">
+            <div class="empty-mark" aria-hidden="true">&#9654;</div>
+            <h2 id="empty-title">Your library is empty</h2>
+            <p id="empty-text">Add a game from your PC and it will show up here, ready to launch with one click.</p>
+            <button id="empty-add-btn" class="btn btn-primary" type="button">Add your first game</button>
+          </div>
+          <div id="grid" class="grid" role="list"></div>
+        </main>
+      </div>
+    </div>
+
+    <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+      <div class="drop-box">Drop to add to your library</div>
+    </div>
+
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-head">
+          <h2 id="modal-title">Edit game</h2>
+          <button id="modal-close" class="icon-btn" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="cover-edit">
+            <div class="cover-preview" id="cover-preview"></div>
+            <div class="cover-actions">
+              <button id="cover-change" class="btn btn-ghost" type="button">Change cover</button>
+              <button id="cover-remove" class="btn btn-ghost" type="button">Remove cover</button>
+              <p class="hint">PNG, JPG or WebP. Without a cover, the game's own icon is used when Windows has one.</p>
+            </div>
+          </div>
+          <label class="field">
+            <span>Name</span>
+            <input id="field-name" type="text" maxlength="80" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Game file</span>
+            <input id="field-path" type="text" readonly />
+          </label>
+          <label class="field">
+            <span>Launch arguments <em>optional</em></span>
+            <input id="field-args" type="text" placeholder="e.g. -windowed -nosplash" autocomplete="off" />
+          </label>
+          <label class="field field-check">
+            <input id="field-favorite" type="checkbox" />
+            <span>Favourite</span>
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button id="delete-btn" class="btn btn-danger" type="button">Remove game</button>
+          <div class="spacer"></div>
+          <button id="cancel-btn" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="save-btn" class="btn btn-primary" type="button">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

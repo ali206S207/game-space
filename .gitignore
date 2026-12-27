@@ -1,0 +1,9 @@
+node_modules/
+release/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+library.json
+library.json.tmp
+library.json.corrupt-*

@@ -6,7 +6,9 @@ A small Windows desktop launcher for your PC games: add the games you already ha
 
 ## What's new
 
-v0.2.1 gives every game tile a proper backdrop: a soft blurred glow of the game's own icon, and a richer gradient tile with light blooms when there is no icon.
+v0.3.0 lets you set a background for any game: pick your own picture, or hit **Find online** to search the web by game name and pick a cover from the results (Steam's public catalog; needs an internet connection). Each card also has a small background button on hover for a quick change.
+
+v0.2.1 gave every game tile a proper backdrop: a soft blurred glow of the game's own icon, and a richer gradient tile with light blooms when there is no icon.
 
 v0.2.0 brought warm gradients, bigger covers, a new app icon, and a **Continue playing** section.
 Your local library, search, favourites, and one-click launch work as before. Get the Windows x64 installer from [Releases](https://github.com/ali206S207/game-space/releases).
@@ -33,7 +35,7 @@ A `v*` tag pushed to GitHub runs the `Windows build` workflow, which builds the 
 ## What it does
 
 - **Add games from your PC** — "Add game" opens a file picker for `.exe`, `.lnk` or `.url`; you can also drag a game file onto the window. The name comes from the file and can be edited.
-- **Covers** — Windows' own icon for the `.exe` is used as a cover automatically; you can pick your own image (PNG, JPG, WebP) in the edit dialog. Without either, the card gets a coloured tile with the game's initials.
+- **Backgrounds** — every tile gets its own background: the game's Windows icon blurred into a soft glow behind the crisp icon, your own picture (PNG, JPG, WebP), or one found online by game name (open a game, **Find online**, pick a result). The small picture button on a card's hover changes it quickly. Without any, the card gets a coloured tile with the game's initials.
 - **Launch** — one click on Play. The game starts in its own folder (the folder containing the `.exe`), so games that load assets relative to their working directory keep working. Optional extra launch arguments are passed through.
 - **Library views** — All games, Favourites (star on each card) and Recently played (sorted by last play time), plus search by name.
 - **Edit / remove** — click a card to rename it, change its arguments or cover, mark it as a favourite, or remove it from the library. Removing never deletes the game files on your PC.

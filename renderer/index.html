@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self'; script-src 'self'; font-src 'self' file:" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data: https://*.steamstatic.com; style-src 'self'; script-src 'self'; font-src 'self' file:" />
     <title>Game Space</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -87,10 +87,19 @@
           <div class="cover-edit">
             <div class="cover-preview" id="cover-preview"></div>
             <div class="cover-actions">
-              <button id="cover-change" class="btn btn-ghost" type="button">Change cover</button>
-              <button id="cover-remove" class="btn btn-ghost" type="button">Remove cover</button>
-              <p class="hint">PNG, JPG or WebP. Without a cover, the game's own icon is used when Windows has one.</p>
+              <button id="cover-change" class="btn btn-ghost" type="button">Pick a picture</button>
+              <button id="cover-find" class="btn btn-ghost" type="button">Find online</button>
+              <button id="cover-remove" class="btn btn-ghost" type="button">Remove background</button>
+              <p class="hint">Pick your own picture (PNG, JPG or WebP), or search the web by game name for a background. Without one, the game's own icon is used when Windows has one.</p>
             </div>
+          </div>
+          <div id="cover-search" class="cover-search hidden">
+            <div class="cover-search-row">
+              <input id="cover-query" type="text" placeholder="Game name (e.g. Hades)" autocomplete="off" spellcheck="false" />
+              <button id="cover-search-go" class="btn btn-primary" type="button">Search</button>
+            </div>
+            <p id="cover-search-status" class="hint"></p>
+            <div id="cover-results" class="cover-results"></div>
           </div>
           <label class="field">
             <span>Name</span>

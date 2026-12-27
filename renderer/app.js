@@ -46,7 +46,13 @@
     heroSub: document.getElementById('hero-sub'),
     heroStats: document.getElementById('hero-stats'),
     heroSide: document.getElementById('hero-side'),
-    sectionTitle: document.getElementById('section-title')
+    sectionTitle: document.getElementById('section-title'),
+    coverFind: document.getElementById('cover-find'),
+    coverSearch: document.getElementById('cover-search'),
+    coverQuery: document.getElementById('cover-query'),
+    coverSearchGo: document.getElementById('cover-search-go'),
+    coverSearchStatus: document.getElementById('cover-search-status'),
+    coverResults: document.getElementById('cover-results')
   };
 
   let toastTimer = null;
@@ -323,6 +329,8 @@
 
     const overlay = document.createElement('div');
     overlay.className = 'cover-overlay';
+    const actions = document.createElement('div');
+    actions.className = 'overlay-actions';
     const play = document.createElement('button');
     play.type = 'button';
     play.className = 'play-btn';
@@ -331,7 +339,20 @@
       ev.stopPropagation();
       playGame(game);
     });
-    overlay.appendChild(play);
+    const bgBtn = document.createElement('button');
+    bgBtn.type = 'button';
+    bgBtn.className = 'bg-btn';
+    bgBtn.title = 'Change background';
+    bgBtn.setAttribute('aria-label', 'Change background');
+    bgBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+    bgBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      quickChangeBackground(game);
+    });
+    actions.appendChild(play);
+    actions.appendChild(bgBtn);
+    overlay.appendChild(actions);
     cover.appendChild(overlay);
 
     const info = document.createElement('div');
@@ -395,6 +416,7 @@
   }
 
   function openEdit(game) {
+    resetCoverSearch();
     state.editing = game;
     state.editCover = game.cover || null;
     state.editCoverKind = game.coverKind || null;
@@ -464,6 +486,77 @@
     closeEdit();
     render();
     toast('Removed ' + game.name);
+  }
+
+  async function quickChangeBackground(game) {
+    const res = await api.pickCover();
+    if (!res.ok) return toast(res.error || 'Could not use that image.', true);
+    if (res.canceled) return;
+    const saved = await api.updateGame(game.id, { cover: res.cover, coverKind: 'art' });
+    if (!saved.ok) return toast(saved.error || 'Could not save the background.', true);
+    replaceGame(saved.game);
+    toast('Background updated');
+  }
+
+  function resetCoverSearch() {
+    els.coverSearch.classList.add('hidden');
+    els.coverResults.replaceChildren();
+    els.coverSearchStatus.textContent = '';
+  }
+
+  function setCoverFromSearch(cover) {
+    state.editCover = cover;
+    state.editCoverKind = 'art';
+    renderCoverPreview();
+  }
+
+  async function searchOnlineCovers() {
+    const query = els.coverQuery.value.trim() || (state.editing && state.editing.name) || '';
+    if (!query) {
+      els.coverSearchStatus.textContent = 'Type a game name to search for.';
+      return;
+    }
+    els.coverSearch.classList.remove('hidden');
+    els.coverResults.replaceChildren();
+    els.coverSearchStatus.textContent = 'Searching the web for "' + query + '"\u2026';
+    const res = await api.searchOnlineCovers(query);
+    if (!res.ok) {
+      els.coverSearchStatus.textContent = 'Could not reach the background search (' + (res.error || 'error') + '). Check your connection and try again.';
+      return;
+    }
+    const results = res.results || [];
+    if (results.length === 0) {
+      els.coverSearchStatus.textContent = 'No games found with that name. Try the full title.';
+      return;
+    }
+    els.coverSearchStatus.textContent = 'Pick a background for "' + query + '":';
+    for (const item of results) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cover-result';
+      btn.title = item.name;
+      const thumb = document.createElement('img');
+      thumb.src = item.thumbUrl;
+      thumb.alt = '';
+      thumb.loading = 'lazy';
+      const label = document.createElement('span');
+      label.textContent = item.name;
+      btn.appendChild(thumb);
+      btn.appendChild(label);
+      btn.addEventListener('click', async () => {
+        els.coverSearchStatus.textContent = 'Downloading the background for ' + item.name + '\u2026';
+        let fetched = await api.fetchSteamCover(item.appId);
+        if (!fetched.ok) fetched = await api.fetchCoverUrl(item.thumbUrl);
+        if (!fetched.ok) {
+          els.coverSearchStatus.textContent = 'That background could not be downloaded. Pick another one.';
+          return;
+        }
+        setCoverFromSearch(fetched.cover);
+        els.coverSearchStatus.textContent = 'Background set to ' + item.name + '. Press Save to keep it.';
+        els.coverResults.replaceChildren();
+      });
+      els.coverResults.appendChild(btn);
+    }
   }
 
   async function changeCover() {
@@ -554,6 +647,25 @@
     els.deleteBtn.addEventListener('click', deleteEditing);
     els.coverChange.addEventListener('click', changeCover);
     els.coverRemove.addEventListener('click', removeCover);
+    els.coverFind.addEventListener('click', () => {
+      const show = els.coverSearch.classList.contains('hidden');
+      if (show) {
+        els.coverQuery.value = els.fieldName.value.trim();
+        els.coverSearch.classList.remove('hidden');
+        els.coverQuery.focus();
+        els.coverQuery.select();
+        if (els.coverQuery.value) searchOnlineCovers();
+      } else {
+        resetCoverSearch();
+      }
+    });
+    els.coverSearchGo.addEventListener('click', searchOnlineCovers);
+    els.coverQuery.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        searchOnlineCovers();
+      }
+    });
     els.backdrop.addEventListener('click', (ev) => {
       if (ev.target === els.backdrop) closeEdit();
     });

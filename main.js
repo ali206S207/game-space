@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeImage, net } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -56,6 +56,108 @@ async function iconToDataUrl(filePath) {
     const png = icon.toPNG();
     if (png.length === 0 || png.length > 1.5 * 1024 * 1024) return null;
     return 'data:image/png;base64,' + png.toString('base64');
+  } catch (_) {
+    return null;
+  }
+}
+
+
+/** Convert raw image bytes into a small JPEG data URL we can keep in the library file. */
+function bufferToDataUrl(buffer, maxWidth = 640) {
+  try {
+    const image = nativeImage.createFromBuffer(buffer);
+    if (!image || image.isEmpty()) return null;
+    const size = image.getSize();
+    const resized = size.width > maxWidth ? image.resize({ width: maxWidth, quality: 'good' }) : image;
+    const jpeg = resized.toJPEG(86);
+    if (!jpeg || jpeg.length === 0 || jpeg.length > 1.5 * 1024 * 1024) return null;
+    return 'data:image/jpeg;base64,' + jpeg.toString('base64');
+  } catch (_) {
+    return null;
+  }
+}
+
+/** Look up a game by name in Steam's public store catalog. */
+async function searchSteamGames(query) {
+  const term = String(query || '').trim();
+  if (!term) return [];
+  const url =
+    'https://store.steampowered.com/api/storesearch/?term=' +
+    encodeURIComponent(term) +
+    '&l=english&cc=US';
+  const res = await net.fetch(url, { headers: { 'User-Agent': 'GameSpace/1.0' } });
+  if (!res.ok) throw new Error('Steam search answered ' + res.status);
+  const data = await res.json();
+  const items = Array.isArray(data && data.items) ? data.items : [];
+  const needle = term.toLowerCase();
+  const scored = items
+    .filter((item) => item && item.type === 'app' && item.id)
+    .filter((item) => !(item.platforms && item.platforms.windows === false))
+    .filter((item) => !/soundtrack|original score|\bost\b/i.test(String(item.name || '')))
+    .map((item) => {
+      const name = String(item.name || '');
+      const lower = name.toLowerCase();
+      let score = 0;
+      if (lower === needle) score = 3;
+      else if (lower.startsWith(needle)) score = 2;
+      else if (lower.includes(needle)) score = 1;
+      if (item.metascore) score += 0.1;
+      return { item, name, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 8);
+  return scored.map(({ item, name }) => ({
+    appId: String(item.id),
+    name,
+    thumbUrl: item.tiny_image
+      ? String(item.tiny_image)
+      : 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + item.id + '/capsule_231x87.jpg'
+  }));
+}
+
+const STEAM_IMAGE_HOSTS = ['cdn.cloudflare.steamstatic.com', 'shared.akamai.steamstatic.com', 'shared.cloudflare.steamstatic.com'];
+
+/** Download a cover from Steam's CDN for one app id (tries a couple of image shapes). */
+async function fetchSteamCover(appId) {
+  const id = String(appId || '').replace(/[^0-9]/g, '');
+  if (!id) return null;
+  const urls = [
+    'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/library_600x900.jpg',
+    'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/library_600x900_2x.jpg',
+    'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/header.jpg',
+    'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/capsule_616x353.jpg',
+    'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/capsule_231x87.jpg'
+  ];
+  for (const url of urls) {
+    try {
+      const res = await net.fetch(url, { headers: { 'User-Agent': 'GameSpace/1.0' } });
+      if (!res.ok) continue;
+      const buffer = Buffer.from(await res.arrayBuffer());
+      if (buffer.length < 2000) continue;
+      const dataUrl = bufferToDataUrl(buffer);
+      if (dataUrl) return dataUrl;
+    } catch (_) {
+      // try the next image size
+    }
+  }
+  return null;
+}
+
+/** Download an arbitrary image URL, restricted to Steam's image hosts. */
+async function fetchImageFromAllowedHost(imageUrl) {
+  let parsed;
+  try {
+    parsed = new URL(String(imageUrl));
+  } catch (_) {
+    return null;
+  }
+  if (parsed.protocol !== 'https:' || STEAM_IMAGE_HOSTS.indexOf(parsed.hostname) === -1) return null;
+  try {
+    const res = await net.fetch(parsed.toString(), { headers: { 'User-Agent': 'GameSpace/1.0' } });
+    if (!res.ok) return null;
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (buffer.length < 500) return null;
+    return bufferToDataUrl(buffer);
   } catch (_) {
     return null;
   }
@@ -209,6 +311,36 @@ function registerIpc() {
     const dataUrl = imageToDataUrl(result.filePaths[0]);
     if (!dataUrl) return { ok: false, error: 'That image could not be read. Try a PNG or JPG.' };
     return { ok: true, cover: dataUrl };
+  });
+
+
+  ipcMain.handle('cover:searchOnline', async (_event, query) => {
+    try {
+      const results = await searchSteamGames(query);
+      return { ok: true, results };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
+  });
+
+  ipcMain.handle('cover:fetchSteam', async (_event, appId) => {
+    try {
+      const cover = await fetchSteamCover(appId);
+      if (!cover) return { ok: false, error: 'No background image was found for that game.' };
+      return { ok: true, cover };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
+  });
+
+  ipcMain.handle('cover:fetchUrl', async (_event, imageUrl) => {
+    try {
+      const cover = await fetchImageFromAllowedHost(imageUrl);
+      if (!cover) return { ok: false, error: 'That image could not be downloaded.' };
+      return { ok: true, cover };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
   });
 
   ipcMain.handle('cover:fromFile', async (_event, filePath) => {

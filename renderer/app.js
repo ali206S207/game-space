@@ -519,7 +519,9 @@
     els.coverSearch.classList.remove('hidden');
     els.coverResults.replaceChildren();
     els.coverSearchStatus.textContent = 'Searching the web for "' + query + '"\u2026';
+    const editing = state.editing;
     const res = await api.searchOnlineCovers(query);
+    if (state.editing !== editing) return;
     if (!res.ok) {
       els.coverSearchStatus.textContent = 'Could not reach the background search (' + (res.error || 'error') + '). Check your connection and try again.';
       return;
@@ -547,16 +549,18 @@
         els.coverSearchStatus.textContent = 'Downloading the background for ' + item.name + '\u2026';
         let fetched = await api.fetchSteamCover(item.appId);
         if (!fetched.ok) fetched = await api.fetchCoverUrl(item.thumbUrl);
+        if (state.editing !== editing) return;
         if (!fetched.ok) {
           els.coverSearchStatus.textContent = 'That background could not be downloaded. Pick another one.';
           return;
         }
         setCoverFromSearch(fetched.cover);
-        els.coverSearchStatus.textContent = 'Background set to ' + item.name + '. Press Save to keep it.';
-        els.coverResults.replaceChildren();
+        els.coverSearchStatus.textContent = 'Background set to ' + item.name + '. Press Save to keep it, or pick another.';
       });
       els.coverResults.appendChild(btn);
     }
+    // The best match comes first: apply it right away.
+    els.coverResults.firstElementChild.click();
   }
 
   function openGoogleImages() {
@@ -626,11 +630,22 @@
     render();
   }
 
+  async function fillMissingCovers() {
+    for (const game of state.games.filter((g) => g.coverKind !== 'art')) {
+      const res = await api.autoCover(game.id);
+      if (res.ok) {
+        replaceGame(res.game);
+        render();
+      }
+    }
+  }
+
   // ---- wiring ----
 
   async function init() {
     state.games = await api.listGames();
     render();
+    fillMissingCovers();
 
     els.addBtn.addEventListener('click', addFromDialog);
     document.getElementById('cover-google').addEventListener('click', openGoogleImages);

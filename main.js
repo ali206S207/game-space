@@ -370,9 +370,24 @@ function registerIpc() {
   ipcMain.handle('cover:searchOnline', async (_event, query) => {
     try {
       const results = await searchCovers(query);
-      return { ok: true, results };
+      const best = bestMatch(query, results) || results[0];
+      return { ok: true, results: best ? [best, ...results.filter((r) => r !== best)] : [] };
     } catch (err) {
       return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
+  });
+
+  ipcMain.handle('cover:auto', async (_event, id) => {
+    const game = store.get(id);
+    if (!game || game.coverKind === 'art') return { ok: false };
+    const cover = await autoCover(game.name);
+    const now = store.get(id);
+    // The person may have edited or removed the game while we were searching.
+    if (!cover || !now || now.coverKind === 'art' || now.name !== game.name) return { ok: false };
+    try {
+      return { ok: true, game: store.update(id, { cover, coverKind: 'art' }) };
+    } catch (_) {
+      return { ok: false };
     }
   });
 

@@ -4,10 +4,10 @@ A small Windows desktop launcher for your PC games: add the games you already ha
 
 ## Run it
 
-Needs [Node.js](https://nodejs.org/) 20 or newer on Windows.
+On Windows, install [Node.js](https://nodejs.org/) 22.12 or newer (the locked Electron version requires it), then from the unzipped `game-space` folder:
 
 ```bash
-npm install
+npm ci
 npm start
 ```
 
@@ -21,7 +21,7 @@ The installer is written to `release/` (NSIS setup `.exe`, x64). `npm run dist:d
 
 ## What it does
 
-- **Add games from your PC** — "Add game" opens a file picker for `.exe`, `.bat`, `.cmd`, `.lnk` or `.url`; you can also drag a game file onto the window. The name comes from the file and can be edited.
+- **Add games from your PC** — "Add game" opens a file picker for `.exe`, `.lnk` or `.url`; you can also drag a game file onto the window. The name comes from the file and can be edited.
 - **Covers** — Windows' own icon for the `.exe` is used as a cover automatically; you can pick your own image (PNG, JPG, WebP) in the edit dialog. Without either, the card gets a coloured tile with the game's initials.
 - **Launch** — one click on Play. The game starts in its own folder (the folder containing the `.exe`), so games that load assets relative to their working directory keep working. Optional extra launch arguments are passed through.
 - **Library views** — All games, Favourites (star on each card) and Recently played (sorted by last play time), plus search by name.

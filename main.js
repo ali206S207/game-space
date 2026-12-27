@@ -6,7 +6,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { GameStore, defaultName } = require('./src/store');
 
-const LAUNCHABLE = ['exe', 'bat', 'cmd', 'lnk', 'url'];
+const LAUNCHABLE = ['exe', 'lnk', 'url'];
 
 let mainWindow = null;
 let store = null;
@@ -92,7 +92,7 @@ async function launchGame(id) {
   const ext = path.extname(game.path).replace('.', '').toLowerCase();
   const dir = path.dirname(game.path);
 
-  if (ext === 'exe' || ext === 'bat' || ext === 'cmd') {
+  if (ext === 'exe') {
     const args = splitArgs(game.args);
     // Start inside the game's own folder so games that look for assets
     // relative to their working directory find them.
@@ -109,7 +109,7 @@ async function launchGame(id) {
     return { ok: true };
   }
 
-  return { ok: false, error: 'Games must be .exe, .bat, .cmd, .lnk or .url files.' };
+  return { ok: false, error: 'Games must be .exe, .lnk or .url files.' };
 }
 
 /** Split a command-line style argument string, respecting double quotes. */

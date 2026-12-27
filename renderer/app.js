@@ -12,7 +12,7 @@
     editCoverKind: null
   };
 
-  const LAUNCHABLE = ['exe', 'bat', 'cmd', 'lnk', 'url'];
+  const LAUNCHABLE = ['exe', 'lnk', 'url'];
   const IMAGE_EXT = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
 
   const els = {
@@ -380,7 +380,7 @@
         continue;
       }
       if (LAUNCHABLE.indexOf(ext) === -1) {
-        toast('Only .exe, .bat, .cmd, .lnk and .url files can be added as games.', true);
+        toast('Only .exe, .lnk and .url files can be added as games.', true);
         continue;
       }
       const res = await api.addGame({ path: filePath });

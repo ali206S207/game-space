@@ -17,9 +17,10 @@ function createWindow() {
     height: 780,
     minWidth: 900,
     minHeight: 600,
-    backgroundColor: '#0b0f17',
+    backgroundColor: '#fdf7ff',
     show: false,
     title: 'Game Space',
+    icon: path.join(__dirname, 'assets', 'icon-256.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

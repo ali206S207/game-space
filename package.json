@@ -1,8 +1,8 @@
 {
   "name": "game-space",
   "productName": "Game Space",
-  "version": "0.1.0",
-  "description": "Your PC game library in one place — add your games, browse them as a cover grid, and launch them with one click.",
+  "version": "0.2.0",
+  "description": "Game Space \u2014 a soft, pretty Windows desktop launcher for your PC games: add your .exe games, browse them as a cover grid, and launch them with one click.",
   "main": "main.js",
   "author": "Ali Ahmed",
   "license": "MIT",
@@ -23,7 +23,8 @@
       "main.js",
       "preload.js",
       "src/**",
-      "renderer/**"
+      "renderer/**",
+      "assets/**"
     ],
     "directories": {
       "output": "release"
@@ -36,7 +37,8 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "icon": "assets/icon.ico"
     },
     "nsis": {
       "oneClick": false,

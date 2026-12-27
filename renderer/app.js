@@ -40,7 +40,13 @@
     deleteBtn: document.getElementById('delete-btn'),
     cancelBtn: document.getElementById('cancel-btn'),
     saveBtn: document.getElementById('save-btn'),
-    toast: document.getElementById('toast')
+    toast: document.getElementById('toast'),
+    heroEyebrow: document.getElementById('hero-eyebrow'),
+    heroTitle: document.getElementById('hero-title'),
+    heroSub: document.getElementById('hero-sub'),
+    heroStats: document.getElementById('hero-stats'),
+    heroSide: document.getElementById('hero-side'),
+    sectionTitle: document.getElementById('section-title')
   };
 
   let toastTimer = null;
@@ -76,11 +82,31 @@
     return Math.abs(h);
   }
 
+  var PASTEL_PAIRS = [
+    ['#ff9ecd', '#b18cff'],
+    ['#7dd3fc', '#818cf8'],
+    ['#fbbf8c', '#f472b6'],
+    ['#6ee7d8', '#7c8bff'],
+    ['#f9a8d4', '#fcd34d'],
+    ['#c4b5fd', '#f0abfc'],
+    ['#93c5fd', '#a7f3d0'],
+    ['#fda4af', '#c084fc']
+  ];
+
   function fallbackGradient(name) {
     const h = hashCode(String(name || ''));
-    const a = h % 360;
-    const b = (a + 55 + (h % 40)) % 360;
-    return 'linear-gradient(135deg, hsl(' + a + ' 58% 34%), hsl(' + b + ' 62% 26%))';
+    const pair = PASTEL_PAIRS[h % PASTEL_PAIRS.length];
+    const angle = 120 + (h % 60);
+    return 'linear-gradient(' + angle + 'deg, ' + pair[0] + ', ' + pair[1] + ')';
+  }
+
+  function greeting() {
+    const hour = new Date().getHours();
+    if (hour < 5) return 'Good night';
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    if (hour < 22) return 'Good evening';
+    return 'Good night';
   }
 
   function formatPlayed(iso) {
@@ -131,10 +157,99 @@
     return list;
   }
 
+  function renderHero() {
+    const total = state.games.length;
+    const favs = state.games.filter((g) => g.favorite).length;
+    const played = state.games.filter((g) => g.lastPlayed);
+
+    els.heroEyebrow.textContent = total === 0 ? 'Welcome to Game Space' : 'Welcome back';
+    els.heroTitle.textContent = greeting() + ', Ali';
+    els.heroSub.textContent =
+      total === 0
+        ? 'Add your first game from your PC and it will live here.'
+        : 'Pick up where you left off.';
+
+    els.heroStats.replaceChildren();
+    const chips = [
+      total + (total === 1 ? ' game' : ' games'),
+      favs + (favs === 1 ? ' favourite' : ' favourites'),
+      played.length + ' played'
+    ];
+    for (const text of chips) {
+      const chip = document.createElement('span');
+      chip.className = 'stat-chip';
+      chip.textContent = text;
+      els.heroStats.appendChild(chip);
+    }
+
+    els.heroSide.replaceChildren();
+    if (played.length === 0) {
+      const note = document.createElement('div');
+      note.className = 'continue-empty';
+      note.textContent = total === 0
+        ? 'Your covers, favourites and one-click Play will show up right here.'
+        : 'Play a game and it will appear here for a quick restart.';
+      els.heroSide.appendChild(note);
+      return;
+    }
+
+    played.sort((a, b) => String(b.lastPlayed).localeCompare(String(a.lastPlayed)));
+    const game = played[0];
+
+    const card = document.createElement('div');
+    card.className = 'continue-card';
+
+    const cover = document.createElement('div');
+    cover.className = 'continue-cover';
+    if (game.cover) {
+      const img = document.createElement('img');
+      img.src = game.cover;
+      img.alt = '';
+      if (game.coverKind === 'icon') img.className = 'icon-cover';
+      cover.appendChild(img);
+    } else {
+      const fb = document.createElement('div');
+      fb.className = 'cover-fallback';
+      fb.style.background = fallbackGradient(game.name);
+      fb.textContent = initials(game.name);
+      cover.appendChild(fb);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'continue-info';
+    const label = document.createElement('p');
+    label.className = 'continue-label';
+    label.textContent = 'Continue playing';
+    const name = document.createElement('p');
+    name.className = 'continue-name';
+    name.textContent = game.name;
+    const meta = document.createElement('p');
+    meta.className = 'continue-meta';
+    meta.textContent = formatPlayed(game.lastPlayed) + (game.playCount > 1 ? ' \u00b7 ' + game.playCount + ' plays' : '');
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'continue-play';
+    play.textContent = 'Play';
+    play.addEventListener('click', () => playGame(game));
+
+    info.appendChild(label);
+    info.appendChild(name);
+    info.appendChild(meta);
+    info.appendChild(play);
+
+    card.appendChild(cover);
+    card.appendChild(info);
+    els.heroSide.appendChild(card);
+  }
+
   function render() {
     els.countAll.textContent = String(state.games.length);
     els.countFav.textContent = String(state.games.filter((g) => g.favorite).length);
     els.countRecent.textContent = String(state.games.filter((g) => g.lastPlayed).length);
+
+    const viewTitle = state.view === 'favorites' ? 'Favourites' : state.view === 'recent' ? 'Recently played' : 'All games';
+    els.sectionTitle.textContent = viewTitle;
+    renderHero();
 
     const list = visibleGames();
     els.grid.replaceChildren();

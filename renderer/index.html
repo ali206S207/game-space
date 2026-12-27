@@ -2,22 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self'; script-src 'self'; font-src 'self' file:" />
     <title>Game Space</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <div class="backdrop" aria-hidden="true">
+      <span class="blob blob-a"></span>
+      <span class="blob blob-b"></span>
+      <span class="blob blob-c"></span>
+    </div>
+
     <div id="app">
       <header class="topbar">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true">&#9654;</span>
+          <img class="brand-icon" src="../assets/icon-256.png" alt="" draggable="false" />
           <span class="brand-name">Game Space</span>
         </div>
         <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true"></span>
           <input id="search" type="search" placeholder="Search your games" autocomplete="off" spellcheck="false" aria-label="Search your games" />
         </div>
         <button id="add-btn" class="btn btn-primary" type="button">
-          <span aria-hidden="true">+</span> Add game
+          <span class="btn-plus" aria-hidden="true">+</span> Add game
         </button>
       </header>
 
@@ -41,6 +48,20 @@
         </nav>
 
         <main class="main">
+          <section id="hero" class="hero">
+            <div class="hero-text">
+              <p class="hero-eyebrow" id="hero-eyebrow">Welcome back</p>
+              <h1 class="hero-title" id="hero-title">Good evening, Ali</h1>
+              <p class="hero-sub" id="hero-sub">Pick up where you left off.</p>
+              <div class="hero-stats" id="hero-stats"></div>
+            </div>
+            <div class="hero-side" id="hero-side"></div>
+          </section>
+
+          <div class="section-head">
+            <h2 class="section-title" id="section-title">All games</h2>
+          </div>
+
           <div id="empty" class="empty hidden">
             <div class="empty-mark" aria-hidden="true">&#9654;</div>
             <h2 id="empty-title">Your library is empty</h2>

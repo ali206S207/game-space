@@ -176,7 +176,27 @@
     return list;
   }
 
+  function setHeroArt() {
+    const top = state.games.filter((g) => g.coverKind === 'art')
+      .sort((x, y) => String(y.lastPlayed || '').localeCompare(String(x.lastPlayed || '')))[0];
+    const hero = document.getElementById('hero');
+    if (top) hero.style.setProperty('--hero-art', 'url("' + top.cover + '")');
+    else hero.style.removeProperty('--hero-art');
+  }
+
+  function tiltCards() {
+    const grid = document.getElementById('grid');
+    grid.addEventListener('pointermove', (ev) => {
+      const card = ev.target.closest('.card');
+      if (!card) return;
+      const box = card.getBoundingClientRect();
+      card.style.setProperty('--ry', ((ev.clientX - box.left) / box.width - 0.5) * 12 + 'deg');
+      card.style.setProperty('--rx', (0.5 - (ev.clientY - box.top) / box.height) * 12 + 'deg');
+    });
+  }
+
   function renderHero() {
+    setHeroArt();
     const total = state.games.length;
     const favs = state.games.filter((g) => g.favorite).length;
     const played = state.games.filter((g) => g.lastPlayed);
@@ -651,25 +671,14 @@
   function setupViewControls() {
     const sort = document.getElementById('sort');
     const size = document.getElementById('size');
-    const theme = document.getElementById('theme');
     const load = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } };
     const keep = (key, value) => { try { localStorage.setItem(key, value); } catch (_) { /* not saved */ } };
     const applySize = () => document.documentElement.style.setProperty('--card-min', size.value + 'px');
-    const applyTheme = (name) => {
-      document.documentElement.dataset.theme = name;
-      theme.textContent = name === 'dark' ? 'Light mode' : 'Dark mode';
-    };
     sort.value = load('sort', 'name');
     size.value = load('size', '196');
     applySize();
-    applyTheme(load('theme', 'light'));
     sort.addEventListener('change', () => { keep('sort', sort.value); render(); });
     size.addEventListener('input', () => { keep('size', size.value); applySize(); });
-    theme.addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      keep('theme', next);
-      applyTheme(next);
-    });
     api.onGameUpdated(replaceGame);
   }
 
@@ -677,6 +686,7 @@
 
   async function init() {
     setupViewControls();
+    tiltCards();
     state.games = await api.listGames();
     render();
     fillMissingCovers();

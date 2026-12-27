@@ -127,6 +127,16 @@
     const cover = document.createElement('div');
     cover.className = 'cover';
     if (game.cover) {
+      if (game.coverKind === 'icon') {
+        // Blurred, enlarged copy of the icon as an ambient backdrop.
+        cover.classList.add('has-ambient');
+        const ambient = document.createElement('img');
+        ambient.className = 'cover-ambient';
+        ambient.src = game.cover;
+        ambient.alt = '';
+        ambient.draggable = false;
+        cover.appendChild(ambient);
+      }
       const img = document.createElement('img');
       img.src = game.cover;
       img.alt = '';
@@ -202,6 +212,13 @@
     const cover = document.createElement('div');
     cover.className = 'continue-cover';
     if (game.cover) {
+      if (game.coverKind === 'icon') {
+        const ambient = document.createElement('img');
+        ambient.className = 'cover-ambient';
+        ambient.src = game.cover;
+        ambient.alt = '';
+        cover.appendChild(ambient);
+      }
       const img = document.createElement('img');
       img.src = game.cover;
       img.alt = '';

@@ -6,7 +6,9 @@ A small Windows desktop launcher for your PC games: add the games you already ha
 
 ## What's new
 
-v0.2.0 brings warm gradients, bigger covers, a new app icon, and a **Continue playing** section.
+v0.2.1 gives every game tile a proper backdrop: a soft blurred glow of the game's own icon, and a richer gradient tile with light blooms when there is no icon.
+
+v0.2.0 brought warm gradients, bigger covers, a new app icon, and a **Continue playing** section.
 Your local library, search, favourites, and one-click launch work as before. Get the Windows x64 installer from [Releases](https://github.com/ali206S207/game-space/releases).
 
 ## Run it

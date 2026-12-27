@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const { GameStore, defaultName } = require('./src/store');
+const { bestMatch } = require('./src/match');
 
 const LAUNCHABLE = ['exe', 'lnk', 'url'];
 
@@ -163,6 +164,19 @@ async function fetchImageFromAllowedHost(imageUrl) {
   }
 }
 
+/** Cover for a newly added game: online match by name, else null. Never blocks for long. */
+async function autoCover(name) {
+  const lookup = (async () => {
+    const match = bestMatch(name, await searchSteamGames(name));
+    return match ? fetchSteamCover(match.appId) : null;
+  })().catch(() => null);
+  let timer;
+  const timeout = new Promise((resolve) => { timer = setTimeout(resolve, 8000, null); });
+  const cover = await Promise.race([lookup, timeout]);
+  clearTimeout(timer);
+  return cover;
+}
+
 function spawnDetached(command, args, cwd) {
   return new Promise((resolve) => {
     let settled = false;
@@ -246,8 +260,13 @@ function registerIpc() {
     try {
       const payload = { ...(input || {}) };
       if (!payload.cover && payload.path) {
-        payload.cover = await iconToDataUrl(payload.path);
-        if (payload.cover) payload.coverKind = 'icon';
+        payload.cover = await autoCover(payload.name || defaultName(payload.path));
+        if (payload.cover) {
+          payload.coverKind = 'art';
+        } else {
+          payload.cover = await iconToDataUrl(payload.path);
+          if (payload.cover) payload.coverKind = 'icon';
+        }
       }
       return { ok: true, game: store.add(payload) };
     } catch (err) {
@@ -267,12 +286,14 @@ function registerIpc() {
     if (result.canceled || result.filePaths.length === 0) return { ok: true, canceled: true };
     const filePath = result.filePaths[0];
     try {
-      const cover = await iconToDataUrl(filePath);
+      const name = defaultName(filePath);
+      const online = await autoCover(name);
+      const cover = online || (await iconToDataUrl(filePath));
       const game = store.add({
         path: filePath,
-        name: defaultName(filePath),
+        name,
         cover,
-        coverKind: cover ? 'icon' : null
+        coverKind: online ? 'art' : cover ? 'icon' : null
       });
       return { ok: true, game };
     } catch (err) {

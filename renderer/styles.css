@@ -1149,3 +1149,21 @@ input {
     padding: 16px;
   }
 }
+
+/* v0.7.0: compact banner, view controls, dark mode */
+.hero { padding-top: 18px; padding-bottom: 18px; min-height: 0; }
+.hero-title { font-size: 26px; }
+.hero-sub { display: none; }
+.hero .continue-cover { width: 50px; height: 68px; }
+.grid { grid-template-columns: repeat(auto-fill, minmax(var(--card-min, 196px), 1fr)); }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.view-controls { display: flex; align-items: center; gap: 12px; }
+.view-controls select, .view-controls button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--stroke); border-radius: var(--radius-sm); padding: 6px 12px; cursor: pointer; }
+
+:root[data-theme='dark'] { color-scheme: dark; --ink: #f1ecff; --ink-soft: #bdb3da; --ink-faint: #8f86ab; --paper: rgba(42, 33, 68, 0.82); --paper-solid: #221a38; --stroke: rgba(200, 180, 255, 0.14); }
+[data-theme='dark'] body { background: #15101f; }
+[data-theme='dark'] body::before, [data-theme='dark'] body::after { opacity: 0.12; }
+[data-theme='dark'] :is(.topbar, .search-wrap input, .btn:not(.btn-primary), .icon-btn, .nav-item:hover, .nav-item.is-active, .hero-stats > *, .continue-card, .continue-empty, .card, .modal, .cover-search, .cover-result, .empty, input[type='text'], select option) { background: var(--paper); color: var(--ink); border-color: var(--stroke); }
+[data-theme='dark'] .modal { background: var(--paper-solid); }
+[data-theme='dark'] .hero { background: linear-gradient(120deg, #3a2350, #2c2458 55%, #173a4d); border-color: var(--stroke); }
+[data-theme='dark'] .hero::after { opacity: 0.1; }

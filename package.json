@@ -1,7 +1,7 @@
 {
   "name": "game-space",
   "productName": "Game Space",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Game Space — a soft, pretty Windows desktop launcher for your PC games: add your .exe games, browse them as a cover grid, and launch them with one click.",
   "main": "main.js",
   "author": "Ali Ahmed",

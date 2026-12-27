@@ -209,7 +209,7 @@ async function autoCover(name) {
   return cover;
 }
 
-function spawnDetached(command, args, cwd) {
+function spawnDetached(command, args, cwd, onExit) {
   return new Promise((resolve) => {
     let settled = false;
     try {
@@ -223,6 +223,10 @@ function spawnDetached(command, args, cwd) {
         if (settled) return;
         settled = true;
         child.unref();
+        if (onExit) {
+          const started = Date.now();
+          child.once('exit', () => onExit(Math.round((Date.now() - started) / 1000)));
+        }
         resolve({ ok: true });
       });
     } catch (err) {
@@ -245,7 +249,10 @@ async function launchGame(id) {
     const args = splitArgs(game.args);
     // Start inside the game's own folder so games that look for assets
     // relative to their working directory find them.
-    const result = await spawnDetached(game.path, args, dir);
+    const result = await spawnDetached(game.path, args, dir, (seconds) => {
+      const updated = store.addPlayTime(id, seconds);
+      if (updated && mainWindow) mainWindow.webContents.send('game:updated', updated);
+    });
     if (!result.ok) return result;
     store.recordLaunch(id);
     return { ok: true };

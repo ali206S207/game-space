@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('gameSpace', {
   coverFromFile: (filePath) => ipcRenderer.invoke('cover:fromFile', filePath),
   searchOnlineCovers: (query) => ipcRenderer.invoke('cover:searchOnline', query),
   autoCover: (id) => ipcRenderer.invoke('cover:auto', id),
+  onGameUpdated: (handler) => ipcRenderer.on('game:updated', (_event, game) => handler(game)),
   openGoogleImages: (query) => ipcRenderer.invoke('cover:google', query),
   fetchSteamCover: (appId) => ipcRenderer.invoke('cover:fetchSteam', appId),
   fetchCoverUrl: (url) => ipcRenderer.invoke('cover:fetchUrl', url),

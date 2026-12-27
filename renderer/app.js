@@ -165,8 +165,11 @@
     if (state.view === 'favorites') list = list.filter((g) => g.favorite);
     if (state.view === 'recent') list = list.filter((g) => g.lastPlayed);
     if (q) list = list.filter((g) => g.name.toLowerCase().includes(q));
-    if (state.view === 'recent') {
-      list.sort((a, b) => String(b.lastPlayed).localeCompare(String(a.lastPlayed)));
+    const sort = state.view === 'recent' ? 'recent' : document.getElementById('sort').value;
+    if (sort === 'recent') {
+      list.sort((a, b) => String(b.lastPlayed || '').localeCompare(String(a.lastPlayed || '')));
+    } else if (sort === 'time') {
+      list.sort((a, b) => (b.playSeconds || 0) - (a.playSeconds || 0));
     } else {
       list.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     }
@@ -248,7 +251,7 @@
     name.textContent = game.name;
     const meta = document.createElement('p');
     meta.className = 'continue-meta';
-    meta.textContent = formatPlayed(game.lastPlayed) + (game.playCount > 1 ? ' \u00b7 ' + game.playCount + ' plays' : '');
+    meta.textContent = [formatPlayed(game.lastPlayed) + (game.playCount > 1 ? ' \u00b7 ' + game.playCount + ' plays' : ''), playTime(game.playSeconds)].filter(Boolean).join(' \u00b7 ');
     const play = document.createElement('button');
     play.type = 'button';
     play.className = 'continue-play';
@@ -366,7 +369,7 @@
 
     const meta = document.createElement('div');
     meta.className = 'card-meta';
-    meta.textContent = formatPlayed(game.lastPlayed);
+    meta.textContent = [formatPlayed(game.lastPlayed), playTime(game.playSeconds)].filter(Boolean).join(' \u00b7 ');
 
     info.appendChild(name);
     info.appendChild(meta);
@@ -640,9 +643,40 @@
     }
   }
 
+  function playTime(seconds) {
+    if (!seconds || seconds < 60) return '';
+    return seconds < 3600 ? Math.floor(seconds / 60) + ' min played' : (seconds / 3600).toFixed(1) + ' h played';
+  }
+
+  function setupViewControls() {
+    const sort = document.getElementById('sort');
+    const size = document.getElementById('size');
+    const theme = document.getElementById('theme');
+    const load = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } };
+    const keep = (key, value) => { try { localStorage.setItem(key, value); } catch (_) { /* not saved */ } };
+    const applySize = () => document.documentElement.style.setProperty('--card-min', size.value + 'px');
+    const applyTheme = (name) => {
+      document.documentElement.dataset.theme = name;
+      theme.textContent = name === 'dark' ? 'Light mode' : 'Dark mode';
+    };
+    sort.value = load('sort', 'name');
+    size.value = load('size', '196');
+    applySize();
+    applyTheme(load('theme', 'light'));
+    sort.addEventListener('change', () => { keep('sort', sort.value); render(); });
+    size.addEventListener('input', () => { keep('size', size.value); applySize(); });
+    theme.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      keep('theme', next);
+      applyTheme(next);
+    });
+    api.onGameUpdated(replaceGame);
+  }
+
   // ---- wiring ----
 
   async function init() {
+    setupViewControls();
     state.games = await api.listGames();
     render();
     fillMissingCovers();

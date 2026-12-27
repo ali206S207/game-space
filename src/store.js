@@ -125,6 +125,14 @@ class GameStore {
     return true;
   }
 
+  addPlayTime(id, seconds) {
+    const game = this.games.find((g) => g.id === id);
+    if (!game || !(seconds > 0)) return null;
+    game.playSeconds = (game.playSeconds || 0) + seconds;
+    this.save();
+    return { ...game };
+  }
+
   recordLaunch(id) {
     const game = this.games.find((g) => g.id === id);
     if (!game) throw new Error('Game not found.');

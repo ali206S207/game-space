@@ -60,6 +60,15 @@
 
           <div class="section-head">
             <h2 class="section-title" id="section-title">All games</h2>
+            <div class="view-controls">
+              <select id="sort" aria-label="Sort games">
+                <option value="name">Name</option>
+                <option value="recent">Last played</option>
+                <option value="time">Most played</option>
+              </select>
+              <input id="size" type="range" min="140" max="280" step="10" value="196" aria-label="Cover size" />
+              <button id="theme" type="button">Dark mode</button>
+            </div>
           </div>
 
           <div id="empty" class="empty hidden">

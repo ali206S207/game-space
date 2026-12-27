@@ -110,3 +110,16 @@ test('helpers clean names and normalise paths', () => {
   assert.equal(defaultName('/a/My-Game_v2.exe'), 'My Game v2');
   assert.equal(normalizePath('C:\\Games\\Hades\\'), 'c:/games/hades');
 });
+
+test('play time adds up', () => {
+  const os = require('node:os');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { GameStore } = require('../src/store');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gs-')), 'library.json');
+  const store = new GameStore(file);
+  const game = store.add({ path: '/games/a.exe' });
+  store.addPlayTime(game.id, 30);
+  store.addPlayTime(game.id, 45);
+  require('node:assert').strictEqual(new GameStore(file).get(game.id).playSeconds, 75);
+});

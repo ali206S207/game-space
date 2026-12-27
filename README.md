@@ -45,7 +45,7 @@ preload.js         Safe bridge (contextBridge) between the page and main
 src/store.js       Library storage: JSON file, add/update/remove, validation
 renderer/          The UI — index.html, styles.css, app.js (plain JS, no framework)
 renderer/fonts/    Bundled Fraunces and Plus Jakarta Sans (OFL)
-assets/            App icon (PNG and ICO)
+assets/            App icon (PNG and ICO) and four sample covers (assets/covers/)
 docs/screenshot.png  A view of the app
 test/store.test.js Unit tests for the library store (node --test)
 ```

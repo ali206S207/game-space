@@ -2,6 +2,13 @@
 
 A small Windows desktop launcher for your PC games: add the games you already have as `.exe` files, see them as a cover grid, and launch any of them with one click. No store account, no internet connection, no background service — your library lives in one JSON file on your PC.
 
+![Game Space](docs/screenshot.png)
+
+## What's new
+
+v0.2.0 brings warm gradients, bigger covers, a new app icon, and a **Continue playing** section.
+Your local library, search, favourites, and one-click launch work as before. Get the Windows x64 installer from [Releases](https://github.com/ali206S207/game-space/releases).
+
 ## Run it
 
 On Windows, install [Node.js](https://nodejs.org/) 22.12 or newer (the locked Electron version requires it), then from the unzipped `game-space` folder:
@@ -19,6 +26,8 @@ npm run dist
 
 The installer is written to `release/` (NSIS setup `.exe`, x64). `npm run dist:dir` builds an unpacked folder instead.
 
+A `v*` tag pushed to GitHub runs the `Windows build` workflow, which builds the installer on `windows-latest` and attaches it to the matching GitHub Release. The installer isn't code-signed, so Windows SmartScreen may show a warning — choose **More info → Run anyway**.
+
 ## What it does
 
 - **Add games from your PC** — "Add game" opens a file picker for `.exe`, `.lnk` or `.url`; you can also drag a game file onto the window. The name comes from the file and can be edited.
@@ -35,6 +44,9 @@ main.js            Electron main process: window, IPC handlers, launching games
 preload.js         Safe bridge (contextBridge) between the page and main
 src/store.js       Library storage: JSON file, add/update/remove, validation
 renderer/          The UI — index.html, styles.css, app.js (plain JS, no framework)
+renderer/fonts/    Bundled Fraunces and Plus Jakarta Sans (OFL)
+assets/            App icon (PNG and ICO)
+docs/screenshot.png  A view of the app
 test/store.test.js Unit tests for the library store (node --test)
 ```
 

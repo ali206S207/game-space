@@ -6,7 +6,7 @@ A small Windows desktop launcher for your PC games: add the games you already ha
 
 ## What's new
 
-New games now get a cover automatically when their name matches a Steam title; otherwise the .exe icon is used.
+v0.4.0: new games now get a cover automatically when their name matches a Steam title; otherwise the .exe icon is used.
 
 v0.3.0 lets you set a background for any game: pick your own picture, or hit **Find online** to search the web by game name and pick a cover from the results (Steam's public catalog; needs an internet connection). Each card also has a small background button on hover for a quick change.
 
